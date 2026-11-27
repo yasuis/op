@@ -1,5 +1,8 @@
 #!/bin/bash
 
+cp -f $GITHUB_WORKSPACE/feeds.conf.default feeds.conf.default
+./scripts/feeds update -a
+
 # 修改默认IP
 sed -i 's/192.168.1.1/192.168.100.1/g' package/base-files/files/bin/config_generate
 
@@ -45,6 +48,9 @@ rm -rf feeds/packages/net/ovsd
 # rm -rf feeds/packages/utils/containerd
 # rm -rf feeds/packages/utils/runc
 # rm -rf feeds/packages/net/ddns-go
+rm -rf feeds/smpackage/daed*
+rm -rf feeds/smpackage/dae*
+rm -rf feeds/smpackage/luci-app-dae*
 
 # Git稀疏克隆，只克隆指定目录到本地
 function git_sparse_clone() {
@@ -225,4 +231,5 @@ sed -i 's/+kmod-fs-nfs-common-rpcsec//g' package/kernel/linux/modules/fs.mk
 # sed -i 's/\.splitlines()/\.splitlines()[-2:]/g' scripts/json_overview_image_info.py
 
 rm -rf tmp
+./scripts/feeds install -a -p daed -f
 ./scripts/feeds install -a
