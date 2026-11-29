@@ -1,6 +1,7 @@
 #!/bin/bash
 
 cp -f $GITHUB_WORKSPACE/feeds.conf.default feeds.conf.default
+rm -rf feeds/helloworld package/feeds/helloworld feeds/smpackage package/feeds/smpackage
 ./scripts/feeds update -a
 
 # 修改默认IP
