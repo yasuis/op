@@ -234,3 +234,10 @@ sed -i 's/+kmod-fs-nfs-common-rpcsec//g' package/kernel/linux/modules/fs.mk
 rm -rf tmp
 ./scripts/feeds install -a -p daed -f
 ./scripts/feeds install -a
+
+# 强制选中 daed 与 luci-app-daede（防止被前置 defconfig 清除，x86 和 Rockchip 均生效）
+cat >> .config <<EOF
+CONFIG_PACKAGE_daed=y
+CONFIG_PACKAGE_luci-app-daede=y
+CONFIG_PACKAGE_luci-i18n-daede-zh-cn=y
+EOF
