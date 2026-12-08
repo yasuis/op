@@ -87,7 +87,17 @@ for config_file in target/linux/rockchip/config-* target/linux/x86/config-*; do
   [ -f "$config_file" ] && echo "CONFIG_NETKIT=y" >> "$config_file"
 done
 
-# 替换为 Vantage 主题
+# 拉取 MaoFan 主题
+rm -rf package/luci-theme-maofan
+git clone --depth=1 https://github.com/huladabang/luci-theme-maofan.git package/luci-theme-maofan
+echo "CONFIG_PACKAGE_luci-theme-maofan=y" >> .config
+# 预置 bg1.jpg 到固件的 maofan 静态目录
+mkdir -p files/www/luci-static/maofan/background
+cp -f $GITHUB_WORKSPACE/images/bg1.jpg files/www/luci-static/maofan/background/bg1.jpg
+# 如果主题源码中自带 bg1.jpg 或默认背景图，直接用你的图片覆盖
+find package/luci-theme-maofan/htdocs -type f \( -name "bg*.jpg" -o -name "bg*.png" -o -name "background.*" \) -exec cp -f $GITHUB_WORKSPACE/images/bg1.jpg {} \;
+
+# 拉取 Vantage 主题
 rm -rf package/luci-theme-vantage
 git clone --depth=1 https://github.com/anothaDev/luci-theme-vantage.git package/luci-theme-vantage
 # 写入配置以自动选中 Vantage 主题及其控制面板、中文包
@@ -179,16 +189,16 @@ sed -i "/DISTRIB_DESCRIPTION/c\sed -i \"s/DISTRIB_DESCRIPTION='.*'/DISTRIB_DESCR
 # find package/*/ -maxdepth 2 -path "*/Makefile" | xargs -i sed -i 's/PKG_SOURCE_URL:=@GHREPO/PKG_SOURCE_URL:=https:\/\/github.com/g' {}
 # find package/*/ -maxdepth 2 -path "*/Makefile" | xargs -i sed -i 's/PKG_SOURCE_URL:=@GHCODELOAD/PKG_SOURCE_URL:=https:\/\/codeload.github.com/g' {}
 
-# 取消所有主题自带的默认主题抢占（防止 argon 抢占）
+# 取消所有主题自带的默认主题抢占（防止 argon 等抢占）
 find package/luci-theme-*/* -type f -name '*luci-theme-*' -print -exec sed -i '/set luci.main.mediaurlbase/d' {} \;
 
-# 修改 LuCI 默认依赖主题为 vantage
-sed -i 's/luci-theme-bootstrap/luci-theme-vantage/g' feeds/luci/collections/luci/Makefile
-sed -i 's/luci-theme-bootstrap/luci-theme-vantage/g' feeds/luci/collections/luci-light/Makefile 2>/dev/null || true
+# 修改 LuCI 默认依赖主题为 maofan
+sed -i 's/luci-theme-bootstrap/luci-theme-maofan/g' feeds/luci/collections/luci/Makefile
+sed -i 's/luci-theme-bootstrap/luci-theme-maofan/g' feeds/luci/collections/luci-light/Makefile 2>/dev/null || true
 
-# 清理 zzz-default-settings 中原有的主题设置，并在最后强制指定默认主题为 vantage
+# 清理 zzz-default-settings 中原有的主题设置，并在最后强制指定默认主题为 maofan
 sed -i '/luci.main.mediaurlbase/d' package/lean/default-settings/files/zzz-default-settings
-sed -i '/exit 0/i uci set luci.main.mediaurlbase="/luci-static/vantage"' package/lean/default-settings/files/zzz-default-settings
+sed -i '/exit 0/i uci set luci.main.mediaurlbase="/luci-static/maofan"' package/lean/default-settings/files/zzz-default-settings
 sed -i '/exit 0/i uci commit luci' package/lean/default-settings/files/zzz-default-settings
 # sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile
 
