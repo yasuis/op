@@ -85,15 +85,16 @@ for config_file in target/linux/rockchip/config-* target/linux/x86/config-*; do
   [ -f "$config_file" ] && echo "CONFIG_NETKIT=y" >> "$config_file"
 done
 
-# 拉取 MaoFan 主题
-rm -rf package/luci-theme-maofan
-git clone --depth=1 https://github.com/huladabang/luci-theme-maofan.git package/luci-theme-maofan
-echo "CONFIG_PACKAGE_luci-theme-maofan=y" >> .config
-# 预置 bg1.jpg 到固件的 maofan 静态目录
+# 拉取 MaoFan 仓库并将 packages/ 下的全部组件复制到 package/maofan/
+rm -rf package/luci-theme-maofan package/maofan /tmp/luci-theme-maofan
+git clone --depth=1 https://github.com/huladabang/luci-theme-maofan.git /tmp/luci-theme-maofan
+mkdir -p package/maofan
+cp -rf /tmp/luci-theme-maofan/packages/* package/maofan/
+rm -rf /tmp/luci-theme-maofan
+# 预置 bg1.jpg 到固件的 maofan 静态目录，并覆盖源码内自带的默认背景图
 mkdir -p files/www/luci-static/maofan/background
 cp -f $GITHUB_WORKSPACE/images/bg1.jpg files/www/luci-static/maofan/background/bg1.jpg
-# 如果主题源码中自带 bg1.jpg 或默认背景图，直接用你的图片覆盖
-find package/luci-theme-maofan/htdocs -type f \( -name "bg*.jpg" -o -name "bg*.png" -o -name "background.*" \) -exec cp -f $GITHUB_WORKSPACE/images/bg1.jpg {} \;
+find package/maofan -type f \( -name "bg*.jpg" -o -name "bg*.png" -o -name "background.*" \) -exec cp -f $GITHUB_WORKSPACE/images/bg1.jpg {} \;
 
 # 拉取 Vantage 主题
 rm -rf package/luci-theme-vantage
@@ -255,4 +256,13 @@ cat >> .config <<EOF
 CONFIG_PACKAGE_daed=y
 CONFIG_PACKAGE_luci-app-daede=y
 CONFIG_PACKAGE_luci-i18n-daede-zh-cn=y
+EOF
+
+# 强制选中 MaoFan 全部组件及依赖
+cat >> .config <<EOF
+CONFIG_PACKAGE_maofan-data=y
+CONFIG_PACKAGE_maofan-stun=y
+CONFIG_PACKAGE_luci-app-maofan=y
+CONFIG_PACKAGE_luci-theme-maofan=y
+CONFIG_PACKAGE_nlbwmon=y
 EOF
