@@ -245,8 +245,8 @@ rm -rf tmp
 ./scripts/feeds install -a -p daed -f
 ./scripts/feeds install -a
 
-# 修复 feeds/packages 中所有 Perl 模块及第三方包版本号含 '+' 导致 apk mkpkg 报错的问题
-find feeds/packages/lang/perl/ -name "*.mk" -exec sed -i 's/+perl/.perl/g' {} + 2>/dev/null || true
+# 修复 feeds/packages 中所有 Perl 模块及第三方包版本号含 '+' 导致 apk mkpkg 报错的问题（仅限 VERSION 行，不改动 DEPENDS）
+find feeds/packages/lang/perl/ -name "*.mk" -exec sed -i '/VERSION/s/+perl/.perl/g' {} + 2>/dev/null || true
 find feeds/ package/ -name "Makefile" -exec grep -l "PKG_VERSION:=.*+" {} + | xargs -r sed -i 's/\(PKG_VERSION:=[^+]*\)+/\1./g'
 
 # 修复 Linux 6.18 / 7.3 内核下 mac80211 backports-6.18.39 的 wiphy_namespace 指针类型不兼容报错
