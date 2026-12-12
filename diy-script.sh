@@ -250,11 +250,8 @@ find feeds/packages/lang/perl/ -name "*.mk" -exec sed -i 's/+perl/.perl/g' {} + 
 find feeds/ package/ -name "Makefile" -exec grep -l "PKG_VERSION:=.*+" {} + | xargs -r sed -i 's/\(PKG_VERSION:=[^+]*\)+/\1./g'
 
 # 修复 Linux 6.18 / 7.3 内核下 mac80211 backports-6.18.39 的 wiphy_namespace 指针类型不兼容报错
-# 在 Build/Prepare 打完所有官方补丁后直接替换函数签名，避免 patch 冲突
 rm -f package/kernel/mac80211/patches/build/999-fix-linux-6.18-wiphy-namespace.patch
-sed -i '/define Build\/Prepare/a \
-\t$(SED) "s/static const void \*wiphy_namespace(const struct device \*d)/#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)\\nstatic const struct ns_common \*wiphy_namespace(const struct device \*d)\\n#else\\nstatic const void \*wiphy_namespace(const struct device \*d)\\n#endif/g" $(PKG_BUILD_DIR)/net/wireless/sysfs.c' package/kernel/mac80211/Makefile
-
+sed -i '/Build\/Prepare\/Default/a \	$(SED) '\''s/static const void \*wiphy_namespace/static const struct ns_common *wiphy_namespace/g'\'' $(PKG_BUILD_DIR)/net/wireless/sysfs.c' package/kernel/mac80211/Makefile
 sed -i 's/-Werror//g' package/kernel/mac80211/Makefile
 
 # 强制选中 daed 与 luci-app-daede（防止被前置 defconfig 清除，x86 和 Rockchip 均生效）
