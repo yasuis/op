@@ -201,7 +201,6 @@ sed -i 's/luci-theme-bootstrap/luci-theme-maofan/g' feeds/luci/collections/luci-
 sed -i '/luci.main.mediaurlbase/d' package/lean/default-settings/files/zzz-default-settings
 sed -i '/exit 0/i uci set luci.main.mediaurlbase="/luci-static/maofan"' package/lean/default-settings/files/zzz-default-settings
 sed -i '/exit 0/i uci commit luci' package/lean/default-settings/files/zzz-default-settings
-# sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile
 
 # 测试开启bbr3
 sed -i '/exit 0/i [ -e /sys/module/tcp_bbr3 ] && echo bbr3 > /proc/sys/net/ipv4/tcp_congestion_control' package/base-files/files/etc/rc.local
@@ -245,6 +244,30 @@ sed -i 's/+kmod-fs-nfs-common-rpcsec//g' package/kernel/linux/modules/fs.mk
 rm -rf tmp
 ./scripts/feeds install -a -p daed -f
 ./scripts/feeds install -a
+
+# 修复 feeds/packages 中所有 Perl 模块及第三方包版本号含 '+' 导致 apk mkpkg 报错的问题
+find feeds/packages/lang/perl/ -name "*.mk" -exec sed -i 's/+perl/.perl/g' {} + 2>/dev/null || true
+find feeds/ package/ -name "Makefile" -exec grep -l "PKG_VERSION:=.*+" {} + | xargs -r sed -i 's/\(PKG_VERSION:=[^+]*\)+/\1./g'
+
+# 修复 Linux 6.18 / 7.3 内核下 mac80211 backports-6.18.39 的 wiphy_namespace 指针类型不兼容报错
+mkdir -p package/kernel/mac80211/patches/build
+cat << 'EOF' > package/kernel/mac80211/patches/build/999-fix-linux-6.18-wiphy-namespace.patch
+--- a/net/wireless/sysfs.c
++++ b/net/wireless/sysfs.c
+@@ -24,7 +24,11 @@ static inline struct cfg80211_registered
+ 	return container_of(dev, struct cfg80211_registered_device, wiphy.dev);
+ }
+ 
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
++static const struct ns_common *wiphy_namespace(const struct device *d)
++#else
+ static const void *wiphy_namespace(const struct device *d)
++#endif
+ {
+ 	struct wiphy *wiphy = container_of(d, struct wiphy, dev);
+ 
+EOF
+sed -i 's/-Werror//g' package/kernel/mac80211/Makefile
 
 # 强制选中 daed 与 luci-app-daede（防止被前置 defconfig 清除，x86 和 Rockchip 均生效）
 cat >> .config <<EOF
