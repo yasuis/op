@@ -187,29 +187,28 @@ rm -f package/kernel/mac80211/patches/build/999-fix-linux-6.18-wiphy-namespace.p
 sed -i '/Build\/Prepare\/Default/a \	$(SED) '\''s/static const void \*wiphy_namespace/static const struct ns_common *wiphy_namespace/g'\'' $(PKG_BUILD_DIR)/net/wireless/sysfs.c' package/kernel/mac80211/Makefile
 sed -i 's/-Werror//g' package/kernel/mac80211/Makefile
 
-# 统一在末尾强制写入关键包配置（防止被前置 defconfig 清除）
+# 强制选中 daed 与 luci-app-daede（防止被前置 defconfig 清除）
 cat >> .config <<EOF
-CONFIG_PACKAGE_kmod-netkit=y
-
-# daed & daede
 CONFIG_PACKAGE_daed=y
 CONFIG_PACKAGE_luci-app-daede=y
 CONFIG_PACKAGE_luci-i18n-daede-zh-cn=y
+EOF
 
-# honk 核心与 HonkLoom 面板
+# 强制选中 honk 核心与 HonkLoom 面板
+cat >> .config <<EOF
 CONFIG_PACKAGE_honk=y
 CONFIG_PACKAGE_luci-app-honk=y
 CONFIG_PACKAGE_honkloom=y
 CONFIG_PACKAGE_luci-app-honkloom=y
+EOF
 
-# MaoFan 全部组件及依赖
+# 强制选中 MaoFan 与 Vantage 主题及依赖
+cat >> .config <<EOF
 CONFIG_PACKAGE_maofan-data=y
 CONFIG_PACKAGE_maofan-stun=y
 CONFIG_PACKAGE_luci-app-maofan=y
 CONFIG_PACKAGE_luci-theme-maofan=y
 CONFIG_PACKAGE_nlbwmon=y
-
-# Vantage 主题及中文包
 CONFIG_PACKAGE_luci-theme-vantage=y
 CONFIG_PACKAGE_luci-app-vantage=y
 CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y
