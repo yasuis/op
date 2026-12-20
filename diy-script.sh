@@ -65,7 +65,7 @@ git clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/l
 git clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages package/passwall-packages
 git clone https://github.com/Openwrt-Passwall/openwrt-passwall package/passwall-luci
 git clone https://github.com/sbwml/openwrt_helloworld package/helloworld
-rm -rf package/helloworld/daed package/helloworld/luci-app-daed*
+rm -rf package/helloworld/luci-app-daed*
 
 # 拉取 honk 核心与 HonkLoom 面板
 rm -rf package/openwrt-honk package/HonkLoom
