@@ -71,6 +71,12 @@ rm -rf package/helloworld/daed package/helloworld/luci-app-daed*
 rm -rf package/openwrt-honk package/HonkLoom
 git clone --depth=1 https://github.com/kenzok8/openwrt-honk package/openwrt-honk
 git clone --depth=1 https://github.com/kenzok8/HonkLoom package/HonkLoom
+# 修复 HonkLoom Makefile 中 v0.4.1 tag 不存在导致的编译报错
+if [ -f package/HonkLoom/deploy/openwrt/Makefile ]; then
+  HONKLOOM_REV=$(git -C package/HonkLoom rev-parse HEAD)
+  sed -i "s/PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=${HONKLOOM_REV}/g" package/HonkLoom/deploy/openwrt/Makefile
+  sed -i "s/v0\.4\.1/${HONKLOOM_REV}/g" package/HonkLoom/deploy/openwrt/Makefile
+fi
 
 # 移除 daede / daed 对 vmlinux-btf 的虚拟包依赖检查
 find package/ feeds/ -name "Makefile" | grep -E "daed|daede" | xargs -r sed -i -E 's/\+?(DAE|DAED)_USE_VMLINUX_BTF:vmlinux-btf//g; s/\+?vmlinux-btf//g'
