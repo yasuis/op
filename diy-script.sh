@@ -65,7 +65,7 @@ git clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/l
 git clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages package/passwall-packages
 git clone https://github.com/Openwrt-Passwall/openwrt-passwall package/passwall-luci
 git clone https://github.com/sbwml/openwrt_helloworld package/helloworld
-rm -rf package/helloworld/luci-app-daed*
+rm -rf package/helloworld/daed package/helloworld/luci-app-daed*
 
 # 拉取 honk 核心与 HonkLoom 面板
 rm -rf package/openwrt-honk package/HonkLoom
@@ -182,7 +182,7 @@ ls -la package/openwrt-honk/ package/HonkLoom/ package/maofan/ package/luci-them
 
 # 清理临时缓存并重新安装 feeds
 rm -rf tmp
-./scripts/feeds install -a
+./scripts/feeds install -a -p daed -f
 
 # 修复 feeds/packages 中所有 Perl 模块及第三方包版本号含 '+' 导致 apk mkpkg 报错的问题（仅限 VERSION 行，不改动 DEPENDS）
 find feeds/packages/lang/perl/ -name "*.mk" -exec sed -i '/VERSION/s/+perl/.perl/g' {} + 2>/dev/null || true
