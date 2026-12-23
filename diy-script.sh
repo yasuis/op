@@ -193,11 +193,6 @@ rm -f package/kernel/mac80211/patches/build/999-fix-linux-6.18-wiphy-namespace.p
 sed -i '/Build\/Prepare\/Default/a \	$(SED) '\''s/static const void \*wiphy_namespace/static const struct ns_common *wiphy_namespace/g'\'' $(PKG_BUILD_DIR)/net/wireless/sysfs.c' package/kernel/mac80211/Makefile
 sed -i 's/-Werror//g' package/kernel/mac80211/Makefile
 
-# 修复 Linux 7.3 内核下 mt7615/debugfs.c 的 mac_pton 隐式声明报错
-if [ -f package/kernel/mt76/Makefile ]; then
-  sed -i 's/NOSTDINC_FLAGS="/NOSTDINC_FLAGS="-Wno-error=implicit-function-declaration /g' package/kernel/mt76/Makefile
-fi
-
 # 兜底确保内核配置中不开启 MLX5_INFINIBAND，防止与 CX4421A 网卡驱动冲突
 for config_file in target/linux/x86/config-*; do
   if [ -f "$config_file" ]; then
